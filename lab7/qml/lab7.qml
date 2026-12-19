@@ -1,7 +1,6 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import ru.pgu.PasswordManager 1.0
-import QtQuick.LocalStorage 2.0
 import "pages/JournalDB.js" as JournalDB
 
 ApplicationWindow {
@@ -13,7 +12,6 @@ ApplicationWindow {
     // Глобальные объекты
     property var passwordManager: globalPasswordManager
     property bool hasPreviousCoordinates: false
-    property bool hasPreviousAltitude: false
 
     property real previousLatitude: 0
     property real previousLongitude: 0
@@ -24,7 +22,6 @@ ApplicationWindow {
 
     Component.onCompleted: {
         console.log("Приложение запущено")
-        JournalDB.initDB(LocalStorage)
         locationThread.start()
     }
     Component.onDestruction: {
@@ -35,29 +32,28 @@ ApplicationWindow {
     Connections {
         target: locationThread
         onCoordinatesChanged: {
-            var altValid = !isNaN(altitude)
-            var altChanged = (altValid !== appWindow.hasPreviousAltitude) ||
-                             (altValid && Math.abs(altitude - appWindow.previousAltitude) > 0.1)
             // Первое измерение всегда записывается. Далее координаты сравниваются
             var changed = !appWindow.hasPreviousCoordinates ||
                     Math.abs(latitude - appWindow.previousLatitude) > 0.000001 ||
                     Math.abs(longitude - appWindow.previousLongitude) > 0.000001 ||
-                    altChanged
+                    Math.abs(altitude - appWindow.previousAltitude) > 0.1
 
             // Запись в журнал
             if (changed) {
-                JournalDB.initDB(LocalStorage)
-                var note = "Широта: " + Number(latitude).toFixed(6) +
-                           "; долгота: " + Number(longitude).toFixed(6) +
-                           "; высота: " + (altValid ? Number(altitude).toFixed(2) + " м" : "н/д")
-                JournalDB.addAction(LocalStorage, "Изменение координат", note, JournalDB.formatDate(new Date()))
-                console.log("Записаны координаты в журнал:", note)
+                // Формируем текст записи с точностью до 6 знаков для координат
+                // и до сантиметров для высоты, затем добавляем событие в журнал.
+                // Запись выполняется функцией текущей страницы: именно в её
+                // QML-контексте доступен объект LocalStorage.
+                if (pageStack.currentPage && typeof pageStack.currentPage.recordCoordinateChange === "function") {
+                    pageStack.currentPage.recordCoordinateChange(latitude, longitude, altitude)
+                } else {
+                    console.log("Текущая страница не предоставляет запись координат")
+                }
 
                 // Сохраняем текущее измерение как базовое для следующего сравнения.
                 appWindow.previousLatitude = latitude
                 appWindow.previousLongitude = longitude
-                appWindow.previousAltitude = altValid ? altitude : 0
-                appWindow.hasPreviousAltitude = altValid
+                appWindow.previousAltitude = altitude
                 appWindow.hasPreviousCoordinates = true
 
                 // Если журнал открыт, обновляем его сразу после записи.
