@@ -15,16 +15,6 @@ Page {
     property bool proximityNear: false
     property real currentIlluminance: 250.0
 
-    // Запись координат в общую SQLite-БД из контекста текущей страницы.
-    function recordCoordinateChange(latitude, longitude, altitude) {
-       DB.initDB(LocalStorage)
-       var note = "Широта: " + Number(latitude).toFixed(6) +
-                  "; долгота: " + Number(longitude).toFixed(6) +
-                  "; высота: " + Number(altitude).toFixed(2) + " м"
-       DB.addAction(LocalStorage, "Изменение координат", note, DB.formatDate(new Date()))
-       console.log("Записаны координаты в журнал:", note)
-   }
-
     // Поворот экрана
     OrientationSensor {
         id: orientationSensor

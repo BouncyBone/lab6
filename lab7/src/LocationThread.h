@@ -12,7 +12,7 @@ public:
     explicit LocationThread(QObject *parent = nullptr);
     ~LocationThread() override;
 
-    void stop();
+    Q_INVOKABLE void stop();
 
 signals:
     void coordinatesChanged(double latitude, double longitude, double altitude);

@@ -32,18 +32,28 @@ void LocationThread::run()
 
     // Интервал обновления координат — 5 секунд.
     source->setUpdateInterval(5000);
+    source->setPreferredPositioningMethods(QGeoPositionInfoSource::AllPositioningMethods);
 
-    // Обрабатываем каждое обновление, проверяем его корректность
+    connect(source,
+            static_cast<void (QGeoPositionInfoSource::*)(QGeoPositionInfoSource::Error)>(&QGeoPositionInfoSource::error),
+            source,
+            [](QGeoPositionInfoSource::Error err) {
+                qWarning() << "Ошибка источника геопозиционирования:" << err;
+            });
+
+    // Обрабатываем каждое обновление в рабочем потоке, проверяем корректность
     // и передаём широту, долготу и высоту в основной поток сигналом.
     connect(source,
             &QGeoPositionInfoSource::positionUpdated,
-            this,
+            source,
             [this](const QGeoPositionInfo &info) {
 
                 if (!info.isValid())
                     return;
 
                 const QGeoCoordinate coordinate = info.coordinate();
+                if (!coordinate.isValid())
+                    return;
 
                 emit coordinatesChanged(
                     coordinate.latitude(),
