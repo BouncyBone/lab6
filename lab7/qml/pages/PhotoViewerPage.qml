@@ -73,27 +73,35 @@ Page {
         id: ambientLightSensor
         active: true
 
-        onActiveChanged: {
-            console.log("AmbientLightSensor active:", active)
-        }
-
         onReadingChanged: {
-            if (!reading) {
-                console.log("AmbientLightSensor: reading отсутствует")
+            if (!reading)
                 return
+
+            switch (reading.lightLevel) {
+            case AmbientLightReading.Dark:
+                imageBrightness = -0.5
+                break
+
+            case AmbientLightReading.Twilight:
+                imageBrightness = -0.3
+                break
+
+            case AmbientLightReading.Light:
+                imageBrightness = 0.0
+                break
+
+            case AmbientLightReading.Bright:
+                imageBrightness = 0.3
+                break
+
+            case AmbientLightReading.Sunny:
+                imageBrightness = 0.5
+                break
+
+            default:
+                imageBrightness = 0.0
+                break
             }
-
-            console.log("AmbientLightSensor raw illuminance:",
-                        reading.illuminance)
-
-            if (!isFinite(reading.illuminance)) {
-                console.log("AmbientLightSensor: некорректное значение")
-                return
-            }
-
-            currentIlluminance = Math.max(0, reading.illuminance)
-            imageBrightness = Math.max(-0.5, Math.min(0.5,
-                (currentIlluminance - 250.0) / 500.0))
         }
     }
 
