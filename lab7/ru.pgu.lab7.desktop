@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+X-Nemo-Application-Type=silica-qt5
+Icon=ru.pgu.lab7
+Exec=/usr/bin/ru.pgu.lab7
+Name=lab7
+Name[ru]=7
+
+[X-Application]
+Permissions=Camera;Internet;Pictures;Sensors;Location
+OrganizationName=ru.pgu
+ApplicationName=lab7
+ExecDBus=/usr/bin/ru.pgu.lab7
